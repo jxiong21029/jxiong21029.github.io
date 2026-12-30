@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>A Note on Continual Learning</title>
+
+    <style>
+        .content {
+            width: 100%;
+            max-width: 70em;
+            margin: 0 auto;
+            background-color: white;
+            box-sizing: border-box;
+            padding: 20px;
+        }
+
+        body {
+            font-size: 16px;
+            line-height: 1.5;
+            background-color: #EEEEEE;
+        }
+
+        p,
+        h1,
+        h3,
+        h4,
+        li,
+        th {
+            font-family: sans-serif;
+        }
+
+        h2 {
+            font-family: Verdana;
+            font-size: 22px;
+        }
+
+        .note {
+            color: gray
+        }
+
+        .canaries {
+            font-size: 10px;
+            color: gray;
+            margin: 0;
+            line-height: 0.5;
+        }
+
+        .canaries p:nth-child(2) {
+            margin-bottom: 2em;
+        }
+
+        #title {
+            margin-bottom: 0px;
+        }
+
+        #author {
+            margin-top: 0px;
+            color: gray;
+            font-family: sans-serif;
+            font-size: 14px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="content">
+        <p><a href="/">[back to home]</a></p>
+        <h1 id="title">A Note on Continual Learning</h1>
+        <p id="author">December 31st, 2026 · Jerry Xiong</p>
+
+        <p>
+            For now, let's define a system to be capable of 'continual learning' if it can take the
+            sum of all of its previous interactions into account to effectively inform future
+            decisions.
+        </p>
+
+        <p>
+            I've always found it pretty challenging to write about continual learning, which is
+            likely a failure on my part to understand the distribution of knowledge that people have
+            about this topic. I hope you won't mind if most of what I discuss in this post is too
+            obvious. I always feel like the collection of ideas I have about this topic is full of
+            absolutely trivial things that everyone knows, which somehow aggregate to form something
+            that very few people believe in.
+        </p>
+
+        <p>
+            Naturally, continual learning already exists to some extent—for example, if we take the
+            'system capable of continual learning' to be the entire modern model development cycle,
+            i.e. the entire industry of AI, then sure: the system leverages user interaction data,
+            steering from researchers, etc. to inform new model releases and continually improve
+            model capabilities. Alternatively, any individual model with a harness that stores
+            persistent memories is also technically doing continual learning, though I imagine that
+            this currently mostly captures the learning of user preferences or the nuances of a
+            specific environment rather than truly learning new capabilities.
+        </p>
+
+        <p>
+            If we assume that agents produced by the standard LLM pre-training and RL post-training
+            pipeline are not already masters of every conceivable capability in the near future,
+            then there is probably some utility in being able to make a single agent instance
+            continually learn new capabilities.
+        </p>
+
+        <p>
+            It's probably uncontroversial to say that typical approaches to RL are vastly less
+            sample efficient than human learning. After all, the 'learning' that occurs after
+            sampling a large batch of rollouts is generally limited to just a single gradient step
+            on its advantage-weighted log-likelihood or something like that, which generally has to
+            be a fairly small step for stability (?). Meanwhile, a human can pick up the basics of a
+            task in like, 5 tries?—more sample efficient than SFT even, let alone RL.
+        </p>
+
+        <p>
+            Of course, we know that models <em>can</em> learn things sample efficiently, so long
+            as you stick their previous interactions in the context. If anything, it seems odd to
+            me that RL post-training and in-context learning aren't implemented in qualitatively the
+            same way, seeing as both are merely ways of conditioning on the agent's previous
+            interactions to inform future decisions.
+        </p>
+
+        <p>
+            If we take it as given that in-context learning is the key to sample efficiency, then
+            why can't the <em>entire</em> training process of a single agent be captured in-context?
+            After all, humans are essentially just functions that map our context (the history of
+            everything we've seen and interacted with during our lifetimes) to the next action,
+            trained nearly from scratch. Assuming it is possible to have an agent pick up new
+            capabilities in-context, sample efficiently, and hold onto those new capabilities
+            persistently, then perhaps we can do away with the notion of pre-training altogether;
+            after all, any capabilities that the agent could have learned from pre-training would
+            have been learned more sample-efficiently in-context.
+        </p>
+
+        <h2>To learn calculus from scratch, you must first invent AGI</h2>
+
+        <p>
+            Okay, so we have our agent, initialized from scratch, that takes totally random actions.
+            We want this agent to be able to learn <em>anything</em> eventually, so its observation
+            space is something general like raw pixels, and its action space is, well, something.
+            Maybe joint torques for a humanoid, maybe mouse and keyboard for a general computer use
+            agent. Obviously, this agent isn't learning anything in-context very effectively from
+            the start. You could force-feed it a million calculus textbooks (say, by just giving it
+            one image observation per page), but without any reward, it won't learn calculus. Which
+            is a problem, because being able to pick up a new field of study like calculus from
+            mostly unstructured interaction, like a random textbook or two without any direct
+            external supervision, was kind of the whole point of this continual learning thing in
+            the first place.
+        </p>
+
+        <p>
+            It should be noted that when I say "without any direct external supervision", in this
+            particular example, learning calculus is probably legitimately feasible for a human with
+            essentially zero feedback or reward, i.e. from only looking at the textbook. Most
+            students, of course, do get some feedback, e.g. doing practice problems and getting
+            graded on them. But still, getting a good grade on a problem set isn't biologically
+            wired up as a reward signal directly to our brains. The grade, in and of itself, is just
+            another thing that we observe, which somehow in-context provides signal that causes us
+            to become better at calculus. In other words, learning with this kind of
+            observation-space "feedback" still falls under the umbrella of "learning a new skill
+            from only a stream of observations without reward", the holy grail of what we would be
+            trying to achieve here.
+        </p>
+
+        <p>
+            At the end of the day, though, the agent is still made of parameters that we need to
+            optimize if we want to get anywhere. There has to be some reward signal injected into
+            the system—but not to "make the agent better at calculus", only to "produce the agent
+            that is able to learn calculus". What we need is an agent trained, via reinforcement
+            learning, on the <em>task</em> of <em>learning itself</em>. This task is just like every
+            other task: a mapping from previous observations to good actions. It's just that the
+            previous observations are, for example, a sequence of images corresponding to some pages
+            of a calculus textbook, and maybe an image that states the grade you got on a set of
+            practice problems; the next action you take is the decision of whether to turn the page
+            or not, or to revisit a previous section, or what answer to put down for the next
+            practice problem; and that action has high value if it increases the likelihood that you
+            will understand calculus in the near future. It's an environment like any other RL
+            environment, albeit a particularly long-horizon one with little to no reward.
+        </p>
+
+        <p>
+            Well, isn't that great. We've taken a modestly challenging problem: teach a reasoning
+            LLM to do randomly sampled calculus problems, each over the course of hundreds of steps,
+            by rewarding it for providing correct answers; and we've replaced it with an immensely
+            difficult problem: teach a general-purpose agent to <em>learn</em> a (randomly sampled)
+            <em>field</em> like calculus, over the course of millions of steps, by rewarding it
+            for...  learning new <em>fields</em> well? And this was supposed to be more sample
+            efficient?
+        </p>
+
+        <h2>A vague outline of a path to learning to learn</h2>
+
+        <p>
+            Our saving grace might be that the skill of learning itself could actually be fairly
+            generalizable—more generalizable than the learned skills themselves. Good algorithms
+            for learning to do new tasks share some pretty broad themes, after all, such as
+            balancing exploration and exploitation. The same (traditional, non-ICL) RL algorithm
+            often works similarly well across a variety of environments. For humans, there's a
+            notion of "strategies for studying" and things like that, and anecdotally, it does seem
+            to be the case that there are people who are generally fast at picking up new things.
+            Naturally, there's likely some selection bias here: humans only learn to do things that
+            are learnable in the first place, so perhaps it's vacuously true that the skill of
+            learning "human tasks" generalizes well within that distribution of tasks.
+            If we assume that this skill is something that generalizes well (at least, within the
+            set of tasks we care about), then perhaps learning to learn can be gradually
+            bootstrapped, starting from learning trivially easy tasks.
+        </p>
+
+        <p>
+            People value pre-training for the prior it provides, giving an early boost to
+            performance on hard tasks such that success rates are non-zero and signal from RL exists
+            at all.
+            However, if the training data for learning to learn is experience learning easier tasks,
+            there's actually a pretty interesting argument <em>against</em> pre-training entirely.
+            After all, the more skills that an agent has a prior for, the fewer "easy" skills it has
+            to train on; in other words, you don't get the experience of learning to learn to do
+            something, if you intrinsically knew how to do it from the start.
+        </p>
+
+        <p>
+            Taking these ideas together, the design of an environment for continual learning, at
+            least in my opinion, is fairly clear: a single, comprehensive episode, consisting of a
+            variety of subtasks, with a unified observation and action space and grounded in "the
+            distribution of human tasks"; starting from trivially easy tasks (e.g.  pushing a
+            button, counting) that can be completed in tens of steps and learned in thousands, with
+            rich, observation-based (as opposed to reward) feedback; and gradually extended to
+            increasingly difficult tasks, both abstract and based on human knowledge.
+        </p>
+
+        <p>
+            Naturally, there's a lot that I've glossed over on the way here. Like, architecturally,
+            how would you parameterize an agent capable of learning something in-context, and
+            have it retain that learned skill for potentially the rest of its life, without just...
+            immediately running out of memory? Distill its KV cache into its weights, maybe? Is it
+            even remotely feasible to build a high-quality, single-episode environment with
+            sufficient diversity and rich enough feedback to actually begin seeing signs of life for
+            continual learning? And sample efficiency is one thing, but if the agent is
+            parameterized with a neural network, is it even possible to update it more
+            computationally efficiently than typical gradient-based optimizers do during
+            pre-training? And if it actually <em>was</em> possible to build this, would we even want 
+            to, or is a continually learning, persistent agent just fundamentally unsafe?
+        </p>
+
+        <h2>Anyway...</h2>
+
+        <p>
+            Well, that's all from me. I've written about continual learning (meta reinforcement
+            learning? lifelong in-context reinforcement learning? I feel like there are a lot of
+            words with overloaded definitions when it comes to this whole... thing, which has
+            brought me immense pain the last N times I tried and failed to write this blog post)
+            before, and I can say with certainty that all of the previous posts I wrote about this
+            were garbage, and that I'll likely consider this post garbage about a week after I put
+            it up—which is probably fine, because you're one of like, presumably around five people
+            who will read it; regardless, I need to do something about my habit of writing run-on
+            sentences, but at least you know I didn't write it with AI, I suppose—and yes, I did
+            type the six em dashes by hand.
+        </p>
+
+        <p>
+            Happy New Year. Hopefully I'll post again at least once in 2027.
+        </p>
+    </div>
+</body>
